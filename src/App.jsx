@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ChannelStrip, { MedidorBarra, EscalaFader } from './components/ChannelStrip';
 import { LogoMarca } from './components/Logo';
 import { Icono } from './components/Iconos';
+import { TEMAS, useTema } from './utils/temas';
 import pkg from '../package.json';
 import ChannelEditor from './components/ChannelEditor';
 import MonitorsView from './components/MonitorsView';
@@ -29,6 +30,7 @@ const PESTANAS = [
 export default function App() {
   const motor = useMotor();
   const conexion = useConexion();
+  const { tema, setTema, siguienteTema, infoTema } = useTema();
   const [nombresGrupos, renombrarGrupo] = useNombresGrupos();
   const [state, setState] = useState(null);
   const [meters, setMeters] = useState({ channels: [], aux: 0, mainL: 0, mainR: 0 });
@@ -100,6 +102,14 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <button
+          className="rail-btn rail-tema"
+          onClick={siguienteTema}
+          title={`Estilo actual: ${infoTema.nombre}. Tocá para cambiar entre Noche, Crema y Verde oscuro`}
+        >
+          <Icono nombre="paleta" size={19} />
+          <span>{infoTema.id === 'verde' ? 'Verde' : infoTema.nombre}</span>
+        </button>
         <div className="rail-version">v{pkg.version}</div>
       </aside>
 
@@ -284,6 +294,33 @@ export default function App() {
 
         {tab === 'audio' && (
           <AudioConfigView motor={motor}>
+            <div className="card" style={{ maxWidth: 760 }}>
+              <div className="card-header">
+                <span className="card-title">Estilo visual (colores y tonos)</span>
+              </div>
+              <p className="texto-suave">
+                Elegí el aspecto que te resulte más cómodo para trabajar. También podés cambiarlo rápido desde el botón
+                de paleta en la barra izquierda.
+              </p>
+              <div className="grilla-temas">
+                {TEMAS.map((t) => (
+                  <button
+                    key={t.id}
+                    className={`tema-opcion ${tema === t.id ? 'activo' : ''}`}
+                    onClick={() => setTema(t.id)}
+                  >
+                    <div className="tema-muestra">
+                      {t.colores.map((c, i) => (
+                        <span key={i} style={{ background: c }} />
+                      ))}
+                    </div>
+                    <div className="tema-nombre">{t.nombre}</div>
+                    <div className="tema-desc">{t.descripcion}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="card" style={{ maxWidth: 760 }}>
               <div className="card-header">
                 <span className="card-title">Conexión con la consola (control por red)</span>

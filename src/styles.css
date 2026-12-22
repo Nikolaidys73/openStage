@@ -2472,3 +2472,499 @@ input.strip-name:focus {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* =========================================================
+   Selector de estilos visuales
+   ========================================================= */
+.rail-tema {
+  width: calc(100% - 16px);
+  margin: 0 8px;
+  padding: 8px 2px 7px;
+  border-color: var(--line);
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.grilla-temas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tema-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radio);
+  border: 1px solid var(--line-2);
+  background: var(--bg-hundido);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.tema-opcion:hover {
+  border-color: var(--accent-borde);
+}
+
+.tema-opcion.activo {
+  border-color: var(--accent);
+  background: var(--accent-suave);
+  box-shadow: 0 0 0 1px var(--accent-borde);
+}
+
+.tema-muestra {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.tema-muestra span {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.tema-nombre {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.tema-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* =========================================================
+   Tema: Crema (claro cálido de estudio)
+   ========================================================= */
+:root[data-tema='crema'] {
+  --bg-0: #f3ede2;
+  --bg-1: #ede5d6;
+  --bg-2: #faf6ee;
+  --bg-3: #f2eadc;
+  --bg-4: #e7ddca;
+  --bg-hundido: #e6dccb;
+
+  --line: rgba(92, 72, 48, 0.13);
+  --line-2: rgba(92, 72, 48, 0.22);
+  --line-3: rgba(92, 72, 48, 0.38);
+
+  --text-main: #231d17;
+  --text-2: #4a3f34;
+  --text-muted: #766859;
+  --text-dim: #968776;
+
+  --accent: #b45309;
+  --accent-2: #0f766e;
+  --accent-azul: #0e7490;
+  --accent-suave: rgba(180, 83, 9, 0.1);
+  --accent-borde: rgba(180, 83, 9, 0.42);
+  --grad-acento: linear-gradient(135deg, #c2590a 0%, #b45309 50%, #0f766e 100%);
+  --accent-strong: #b45309;
+
+  --green: #059669;
+  --yellow: #d97706;
+  --orange: #ea580c;
+  --red: #e11d48;
+
+  --brillo-interno: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-tema='crema'] .rail {
+  background: linear-gradient(180deg, #eae1d1 0%, #dfd4c0 100%);
+}
+
+:root[data-tema='crema'] .rail-btn.active {
+  color: var(--accent);
+  background: linear-gradient(180deg, rgba(180, 83, 9, 0.14), rgba(180, 83, 9, 0.06));
+  border-color: rgba(180, 83, 9, 0.32);
+}
+
+:root[data-tema='crema'] .rail-btn.active .icono {
+  filter: none;
+}
+
+:root[data-tema='crema'] .app-cuerpo {
+  background:
+    radial-gradient(900px 420px at 0% 0%, rgba(180, 83, 9, 0.06), transparent 60%),
+    radial-gradient(800px 500px at 100% 100%, rgba(15, 118, 110, 0.06), transparent 60%),
+    var(--bg-0);
+}
+
+:root[data-tema='crema'] .topbar {
+  background: rgba(250, 246, 238, 0.85);
+}
+
+:root[data-tema='crema'] .topbar::after {
+  background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.35) 30%, rgba(15, 118, 110, 0.35) 70%, transparent);
+}
+
+:root[data-tema='crema'] .main-area {
+  background-image:
+    linear-gradient(rgba(92, 72, 48, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92, 72, 48, 0.045) 1px, transparent 1px);
+}
+
+:root[data-tema='crema'] .btn:not(.btn-panico):not(.btn-primary):not(.btn-danger):not(.btn-success) {
+  background: linear-gradient(180deg, #fffdf9 0%, #f1e9da 100%);
+  color: var(--text-main);
+  box-shadow: var(--brillo-interno), 0 1px 2px rgba(60, 45, 28, 0.1);
+}
+
+:root[data-tema='crema'] .btn:not(.btn-panico):not(.btn-primary):not(.btn-danger):not(.btn-success):hover {
+  background: linear-gradient(180deg, #ffffff 0%, #e9decb 100%);
+}
+
+:root[data-tema='crema'] .btn-primary {
+  background: linear-gradient(135deg, #c2590a 0%, #9a3412 100%);
+  border-color: #b45309;
+  color: #fffaf2;
+  box-shadow: 0 4px 14px rgba(180, 83, 9, 0.25);
+}
+
+:root[data-tema='crema'] .btn-primary:hover {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+}
+
+:root[data-tema='crema'] .btn-danger {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: rgba(225, 29, 72, 0.45);
+  color: #9f1239;
+}
+
+:root[data-tema='crema'] .btn-success {
+  background: rgba(5, 150, 105, 0.14);
+  border-color: rgba(5, 150, 105, 0.5);
+  color: #065f46;
+}
+
+:root[data-tema='crema'] .card,
+:root[data-tema='crema'] .scene-item,
+:root[data-tema='crema'] .bienvenida-caja {
+  background: linear-gradient(180deg, #fffdf9 0%, #f7f1e6 100%);
+  box-shadow: var(--brillo-interno), 0 8px 24px rgba(60, 45, 28, 0.08);
+}
+
+:root[data-tema='crema'] .card.ayuda,
+:root[data-tema='crema'] .card.guia {
+  border-color: rgba(180, 83, 9, 0.25);
+  background: linear-gradient(180deg, #fffaf0 0%, #f6ede0 100%);
+}
+
+:root[data-tema='crema'] .ayuda-barra {
+  background: rgba(180, 83, 9, 0.07);
+  border-color: rgba(180, 83, 9, 0.22);
+}
+
+:root[data-tema='crema'] .aviso-suave {
+  background: rgba(234, 88, 12, 0.1);
+  border-color: rgba(234, 88, 12, 0.4);
+  color: #9a3412;
+}
+
+:root[data-tema='crema'] select option,
+:root[data-tema='crema'] select optgroup {
+  background: #faf6ee;
+  color: #231d17;
+}
+
+:root[data-tema='crema'] .strip {
+  background: linear-gradient(180deg, #fffdf8 0%, #f2eadc 100%);
+  box-shadow: var(--brillo-interno), 0 6px 16px rgba(60, 45, 28, 0.09);
+}
+
+:root[data-tema='crema'] .strip.master {
+  background: linear-gradient(180deg, #fff9ee 0%, #efe3cf 100%);
+  border-color: rgba(180, 83, 9, 0.35);
+  box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.1), 0 10px 24px rgba(60, 45, 28, 0.12);
+}
+
+:root[data-tema='crema'] .master-dock {
+  background: linear-gradient(180deg, rgba(180, 83, 9, 0.06), rgba(15, 118, 110, 0.05));
+}
+
+:root[data-tema='crema'] .fader-zone {
+  background: #e5dac7;
+  border-color: rgba(92, 72, 48, 0.18);
+}
+
+:root[data-tema='crema'] .v-fader::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #b8ab96, #cfc3af);
+  box-shadow: inset 0 1px 3px rgba(60, 45, 28, 0.45);
+}
+
+:root[data-tema='crema'] .v-fader::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #52473b 0%, #332c24 44%, #f59e0b 44%, #f59e0b 56%, #2a241d 56%, #1f1a15 100%);
+  box-shadow: 0 3px 8px rgba(40, 30, 20, 0.45);
+}
+
+:root[data-tema='crema'] .db-readout {
+  background: #231d17;
+  color: #fbbf24;
+  text-shadow: none;
+  border-color: rgba(92, 72, 48, 0.35);
+}
+
+:root[data-tema='crema'] .edit-btn:hover {
+  background: rgba(180, 83, 9, 0.2);
+  color: #78350f;
+}
+
+:root[data-tema='crema'] .mute-btn {
+  border-color: rgba(5, 150, 105, 0.38);
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.14), rgba(5, 150, 105, 0.06));
+  color: #065f46;
+}
+
+:root[data-tema='crema'] .mute-btn.muted {
+  color: #fff;
+}
+
+:root[data-tema='crema'] .toggle-btn.on {
+  color: #065f46;
+  background: rgba(5, 150, 105, 0.14);
+}
+
+:root[data-tema='crema'] .modal,
+:root[data-tema='crema'] .panel-canal {
+  background: linear-gradient(180deg, #fffdf9 0%, #f3ece0 100%);
+  box-shadow: 0 24px 60px rgba(40, 30, 20, 0.28);
+}
+
+:root[data-tema='crema'] .panel-canal-cabecera {
+  background: rgba(230, 220, 203, 0.65);
+}
+
+:root[data-tema='crema'] .paso {
+  background: linear-gradient(180deg, #ffffff 0%, #f6efe3 100%);
+}
+
+:root[data-tema='crema'] .tipo-btn.activo,
+:root[data-tema='crema'] .segmentado button.activo,
+:root[data-tema='crema'] .monitor-tab.active {
+  background: linear-gradient(180deg, rgba(180, 83, 9, 0.18), rgba(180, 83, 9, 0.1));
+  border-color: var(--accent);
+  color: #78350f;
+  box-shadow: none;
+}
+
+:root[data-tema='crema'] .monitor-tabs {
+  background: rgba(243, 237, 226, 0.85);
+}
+
+:root[data-tema='crema'] .ranura-nombre {
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.14), rgba(15, 118, 110, 0.1));
+  border-color: rgba(180, 83, 9, 0.35);
+  color: #451a03;
+}
+
+:root[data-tema='crema'] .btn-transporte {
+  background: linear-gradient(180deg, #fffdf9, #ede4d4);
+  color: var(--text-main);
+  box-shadow: var(--brillo-interno), 0 2px 5px rgba(60, 45, 28, 0.1);
+}
+
+:root[data-tema='crema'] .btn-transporte.activo {
+  color: #065f46;
+}
+
+:root[data-tema='crema'] .btn-transporte.grabar {
+  color: #be123c;
+}
+
+:root[data-tema='crema'] .btn-transporte.grabar.activo {
+  color: #fff;
+}
+
+:root[data-tema='crema'] .reloj {
+  background: #231d17;
+  color: #fbbf24;
+  text-shadow: none;
+}
+
+:root[data-tema='crema'] .reloj span {
+  color: #a89885;
+}
+
+:root[data-tema='crema'] .rec-btn {
+  color: #be123c;
+}
+
+:root[data-tema='crema'] .rec-btn.armada {
+  color: #fff;
+}
+
+:root[data-tema='crema'] .grupo.activo {
+  background: rgba(225, 29, 72, 0.12);
+}
+
+:root[data-tema='crema'] .grupo.activo .grupo-estado {
+  color: #be123c;
+}
+
+/* =========================================================
+   Tema: Verde oscuro (bosque profundo con esmeralda y oro)
+   ========================================================= */
+:root[data-tema='verde'] {
+  --bg-0: #06110c;
+  --bg-1: #091a13;
+  --bg-2: #0e241b;
+  --bg-3: #143125;
+  --bg-4: #1b3f30;
+  --bg-hundido: #040c09;
+
+  --line: rgba(110, 231, 183, 0.11);
+  --line-2: rgba(110, 231, 183, 0.2);
+  --line-3: rgba(110, 231, 183, 0.34);
+
+  --text-main: #e6f4ec;
+  --text-2: #b1cfc0;
+  --text-muted: #769c89;
+  --text-dim: #4e7060;
+
+  --accent: #34d399;
+  --accent-2: #d4a64a;
+  --accent-azul: #10b981;
+  --accent-suave: rgba(52, 211, 153, 0.11);
+  --accent-borde: rgba(52, 211, 153, 0.4);
+  --grad-acento: linear-gradient(135deg, #34d399 0%, #10b981 55%, #d4a64a 100%);
+  --accent-strong: #059669;
+
+  --green: #34d399;
+  --yellow: #eab308;
+  --orange: #f59e0b;
+  --red: #f43f5e;
+}
+
+:root[data-tema='verde'] .rail {
+  background: linear-gradient(180deg, #091912 0%, #050f0a 100%);
+}
+
+:root[data-tema='verde'] .rail-btn.active {
+  color: var(--accent);
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.04));
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+:root[data-tema='verde'] .rail-btn.active .icono {
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.55));
+}
+
+:root[data-tema='verde'] .app-cuerpo {
+  background:
+    radial-gradient(900px 420px at 0% 0%, rgba(52, 211, 153, 0.06), transparent 60%),
+    radial-gradient(800px 500px at 100% 100%, rgba(212, 166, 74, 0.06), transparent 60%),
+    var(--bg-0);
+}
+
+:root[data-tema='verde'] .topbar {
+  background: rgba(9, 26, 19, 0.78);
+}
+
+:root[data-tema='verde'] .topbar::after {
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.4) 30%, rgba(212, 166, 74, 0.4) 70%, transparent);
+}
+
+:root[data-tema='verde'] .btn:not(.btn-panico):not(.btn-primary):not(.btn-danger):not(.btn-success) {
+  background: linear-gradient(180deg, #163628 0%, #10281e 100%);
+}
+
+:root[data-tema='verde'] .btn:not(.btn-panico):not(.btn-primary):not(.btn-danger):not(.btn-success):hover {
+  background: linear-gradient(180deg, #1d4635 0%, #143427 100%);
+}
+
+:root[data-tema='verde'] .btn-primary {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  border-color: rgba(110, 231, 183, 0.65);
+  color: #03150e;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.18), 0 6px 18px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+:root[data-tema='verde'] .btn-primary:hover {
+  background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
+}
+
+:root[data-tema='verde'] .card,
+:root[data-tema='verde'] .scene-item,
+:root[data-tema='verde'] .bienvenida-caja {
+  background: linear-gradient(180deg, rgba(16, 38, 29, 0.92) 0%, rgba(10, 26, 19, 0.92) 100%);
+}
+
+:root[data-tema='verde'] .card.ayuda,
+:root[data-tema='verde'] .card.guia {
+  border-color: rgba(52, 211, 153, 0.24);
+  background:
+    linear-gradient(180deg, rgba(52, 211, 153, 0.06), transparent 60%),
+    linear-gradient(180deg, rgba(16, 38, 29, 0.92), rgba(10, 26, 19, 0.92));
+}
+
+:root[data-tema='verde'] select option,
+:root[data-tema='verde'] select optgroup {
+  background: #0e241b;
+  color: #e6f4ec;
+}
+
+:root[data-tema='verde'] .strip {
+  background: linear-gradient(180deg, #10281e 0%, #0a1b14 100%);
+}
+
+:root[data-tema='verde'] .strip.master {
+  border-color: rgba(212, 166, 74, 0.4);
+  background: linear-gradient(180deg, #132e22 0%, #0b1e16 100%);
+  box-shadow: 0 0 0 1px rgba(212, 166, 74, 0.1), 0 0 30px rgba(52, 211, 153, 0.08), var(--brillo-interno);
+}
+
+:root[data-tema='verde'] .master-dock {
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.05), rgba(212, 166, 74, 0.05));
+}
+
+:root[data-tema='verde'] .fader-zone {
+  background: rgba(4, 12, 9, 0.65);
+}
+
+:root[data-tema='verde'] .v-fader::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #325444 0%, #1d362b 44%, var(--accent) 44%, var(--accent) 56%, #14281f 56%, #0c1a14 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 10px rgba(52, 211, 153, 0.25);
+}
+
+:root[data-tema='verde'] .db-readout,
+:root[data-tema='verde'] .reloj {
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+}
+
+:root[data-tema='verde'] .modal,
+:root[data-tema='verde'] .panel-canal {
+  background: linear-gradient(180deg, #0f261d 0%, #081711 100%);
+}
+
+:root[data-tema='verde'] .paso {
+  background: linear-gradient(180deg, rgba(20, 49, 37, 0.85), rgba(12, 31, 23, 0.85));
+}
+
+:root[data-tema='verde'] .tipo-btn.activo,
+:root[data-tema='verde'] .segmentado button.activo,
+:root[data-tema='verde'] .monitor-tab.active {
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.22), rgba(52, 211, 153, 0.09));
+  border-color: var(--accent);
+  color: #ecfdf5;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.2);
+}
+
+:root[data-tema='verde'] .monitor-tabs {
+  background: rgba(9, 26, 19, 0.65);
+}
+
+:root[data-tema='verde'] .ranura-nombre {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.16), rgba(212, 166, 74, 0.1));
+  color: #ecfdf5;
+}
+
+:root[data-tema='verde'] .btn-transporte {
+  background: linear-gradient(180deg, #163628, #0e241b);
+}

@@ -73,6 +73,14 @@ const TRAZOS = {
       <path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4" />
     </>
   ),
+  paleta: (
+    <>
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5 9 9 0 0 0-9-4z" />
+      <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="7.5" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
 
 export function Icono({ nombre, size = 20, className = '' }) {
