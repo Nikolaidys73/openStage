@@ -33,8 +33,9 @@ function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 680,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#06080d',
     title: 'OpenStage — Controlador en Español',
+    icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

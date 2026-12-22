@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LogoMarca } from './Logo';
 
 export function useConexion() {
   const [buscando, setBuscando] = useState(false);
@@ -75,6 +76,8 @@ export default function Bienvenida({ conexion, onIrGrabar }) {
   return (
     <div className="bienvenida">
       <div className="bienvenida-caja">
+        <LogoMarca size={64} />
+        <div className="bienvenida-etiqueta">OpenStage · XR18 / X18 / MR18</div>
         <h1>Conectá tu consola</h1>
         <ol className="guia-pasos">
           <li>Encendé la consola XR18 / X18 / MR18.</li>

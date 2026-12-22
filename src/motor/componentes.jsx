@@ -2,17 +2,16 @@ import React, { useMemo, useState } from 'react';
 
 export function Medidor({ valor = 0, vertical = false, alto = 8 }) {
   const pct = Math.min(100, Math.round(Math.sqrt(Math.max(0, valor)) * 100));
-  const color = valor > 0.89 ? '#ef4444' : valor > 0.5 ? '#eab308' : '#22c55e';
   if (vertical) {
     return (
       <div className="medidor-v">
-        <div style={{ height: `${pct}%`, background: color }} />
+        <div className="medidor-tapa" style={{ height: `${100 - pct}%` }} />
       </div>
     );
   }
   return (
     <div className="medidor-h" style={{ height: alto }}>
-      <div style={{ width: `${pct}%`, background: color }} />
+      <div className="medidor-tapa" style={{ width: `${100 - pct}%` }} />
     </div>
   );
 }

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import ChannelStrip from './components/ChannelStrip';
+import ChannelStrip, { MedidorBarra, EscalaFader } from './components/ChannelStrip';
+import { LogoMarca } from './components/Logo';
+import { Icono } from './components/Iconos';
+import pkg from '../package.json';
 import ChannelEditor from './components/ChannelEditor';
 import MonitorsView from './components/MonitorsView';
 import EffectsView from './components/EffectsView';
@@ -14,13 +17,13 @@ import GrabadorView from './motor/GrabadorView';
 import AudioConfigView from './motor/AudioConfigView';
 
 const PESTANAS = [
-  { id: 'mixer', label: 'Mezcla', ayuda: 'Volumen y sonido de cada canal hacia el público' },
-  { id: 'monitors', label: 'Monitores', ayuda: 'Lo que escucha cada músico en su monitor o auricular' },
-  { id: 'effects', label: 'Efectos', ayuda: 'Reverb, Delay y Chorus internos de la consola' },
-  { id: 'grabador', label: 'Grabar', ayuda: 'Grabar canciones o el show completo por USB' },
-  { id: 'rack', label: 'Plugins en vivo', ayuda: 'Usar los efectos instalados en la computadora sobre los canales' },
-  { id: 'scenes', label: 'Memorias', ayuda: 'Guardar y cargar cómo está todo configurado' },
-  { id: 'audio', label: 'Configuración', ayuda: 'Conexión con la consola e interfaz de audio' },
+  { id: 'mixer', label: 'Mezcla', corto: 'Mezcla', ayuda: 'Volumen y sonido de cada canal hacia el público' },
+  { id: 'monitors', label: 'Monitores', corto: 'Monitores', ayuda: 'Lo que escucha cada músico en su monitor o auricular' },
+  { id: 'effects', label: 'Efectos', corto: 'Efectos', ayuda: 'Reverbs, delays y efectos internos de la consola' },
+  { id: 'grabador', label: 'Grabar', corto: 'Grabar', ayuda: 'Grabar canciones o el show completo por USB' },
+  { id: 'rack', label: 'Plugins en vivo', corto: 'Plugins', ayuda: 'Usar los efectos instalados en la computadora sobre los canales' },
+  { id: 'scenes', label: 'Memorias', corto: 'Memorias', ayuda: 'Guardar y cargar cómo está todo configurado' },
+  { id: 'audio', label: 'Configuración', corto: 'Ajustes', ayuda: 'Conexión con la consola e interfaz de audio' },
 ];
 
 export default function App() {
@@ -62,72 +65,109 @@ export default function App() {
   };
 
   if (!state) {
-    return <div style={{ padding: 24 }}>Cargando OpenStage...</div>;
+    return (
+      <div className="cargando">
+        <LogoMarca size={72} />
+        <span>Iniciando OpenStage…</span>
+      </div>
+    );
   }
 
   const nombresCanales = state.connected ? state.channels.map((c) => c.name) : [];
   const necesitaConsola = ['mixer', 'monitors', 'effects', 'scenes'].includes(tab) && !state.connected;
 
-  return (
-    <>
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-badge">OS</div>
-          <div>
-            <div className="brand-title">OpenStage</div>
-            <div className="brand-sub">XR18 / X18 / MR18</div>
-          </div>
-        </div>
+  const pestanaActual = PESTANAS.find((p) => p.id === tab);
+  const disp = motor.estado?.dispositivo;
+  const grabando = motor.estado?.grabando;
 
-        <nav className="nav-tabs">
+  return (
+    <div className="app">
+      <aside className="rail">
+        <div className="rail-logo" title={`OpenStage ${pkg.version}`}>
+          <LogoMarca size={44} />
+        </div>
+        <nav className="rail-nav">
           {PESTANAS.map((p) => (
             <button
               key={p.id}
-              className={`nav-tab ${tab === p.id ? 'active' : ''}`}
+              className={`rail-btn ${tab === p.id ? 'active' : ''}`}
               onClick={() => setTab(p.id)}
               title={p.ayuda}
             >
-              {p.label}
-              {p.id === 'grabador' && motor.estado?.grabando && <span className="punto-rec" />}
+              <Icono nombre={p.id} size={22} />
+              <span>{p.corto}</span>
+              {p.id === 'grabador' && grabando && <span className="punto-rec" />}
             </button>
           ))}
         </nav>
+        <div className="rail-version">v{pkg.version}</div>
+      </aside>
 
-        <div className="topbar-right">
-          <button
-            className="status-pill status-boton"
-            onClick={() => setTab('audio')}
-            title="Ver o cambiar la conexión con la consola"
-          >
-            <span className={`status-dot ${state.simulator ? 'sim' : state.connected ? 'connected' : ''}`} />
-            <span>
-              {state.simulator
-                ? 'Demostración (sin consola)'
-                : state.connected
-                ? `Conectado: ${state.mixerName}`
-                : 'Consola sin conectar'}
-            </span>
-          </button>
-          {state.connected &&
-            (state.main.on ? (
-              <button
-                className="btn btn-danger"
-                onClick={() => sendAction({ type: 'panic:muteAll' })}
-                title="Emergencia: calla de inmediato los parlantes principales (por ejemplo, si hay un acople)"
-              >
-                Callar parlantes
-              </button>
-            ) : (
-              <button
-                className="btn btn-success parpadeo"
-                onClick={() => sendAction({ type: 'main:on', value: true })}
-                title="Los parlantes principales están callados. Tocá para que vuelvan a sonar."
-              >
-                Volver a sonar
-              </button>
-            ))}
-        </div>
-      </header>
+      <div className="app-cuerpo">
+        <header className="topbar">
+          <div className="topbar-titulo">
+            <div className="marca-texto">
+              OPEN<span>STAGE</span>
+            </div>
+            <div className="topbar-seccion">
+              <h1>{pestanaActual?.label}</h1>
+              <span>{pestanaActual?.ayuda}</span>
+            </div>
+          </div>
+
+          <div className="topbar-right">
+            <button
+              className={`status-pill ${state.simulator ? 'sim' : state.connected ? 'ok' : 'off'}`}
+              onClick={() => setTab('audio')}
+              title="Ver o cambiar la conexión con la consola"
+            >
+              <Icono nombre="consola" size={16} />
+              <span className="status-dot" />
+              <span className="status-textos">
+                <small>Consola</small>
+                <b>
+                  {state.simulator
+                    ? 'Demostración'
+                    : state.connected
+                    ? state.mixerName
+                    : 'Sin conectar'}
+                </b>
+              </span>
+            </button>
+            <button
+              className={`status-pill ${disp?.conectado ? 'ok' : 'off'}`}
+              onClick={() => setTab('audio')}
+              title="Interfaz de audio usada para grabar y para los plugins en vivo"
+            >
+              <Icono nombre="onda" size={16} />
+              <span className="status-dot" />
+              <span className="status-textos">
+                <small>Audio</small>
+                <b>{disp?.conectado ? disp.nombre : 'Sin interfaz'}</b>
+              </span>
+            </button>
+            {state.connected &&
+              (state.main.on ? (
+                <button
+                  className="btn btn-panico"
+                  onClick={() => sendAction({ type: 'panic:muteAll' })}
+                  title="Emergencia: calla de inmediato los parlantes principales (por ejemplo, si hay un acople)"
+                >
+                  <Icono nombre="silencio" size={18} />
+                  Callar parlantes
+                </button>
+              ) : (
+                <button
+                  className="btn btn-success parpadeo"
+                  onClick={() => sendAction({ type: 'main:on', value: true })}
+                  title="Los parlantes principales están callados. Tocá para que vuelvan a sonar."
+                >
+                  <Icono nombre="altavoz" size={18} />
+                  Volver a sonar
+                </button>
+              ))}
+          </div>
+        </header>
 
       <main className="main-area">
         {necesitaConsola && <Bienvenida conexion={conexion} onIrGrabar={() => setTab('grabador')} />}
@@ -163,9 +203,8 @@ export default function App() {
                   <div className="strip-name">{state.aux.name}</div>
                   <div className="strip-tipo">Música / USB</div>
                   <div className="fader-zone">
-                    <div className="meter-bar">
-                      <div className="meter-fill" style={{ height: `${Math.round((meters.aux || 0) * 100)}%` }} />
-                    </div>
+                    <MedidorBarra valor={meters.aux || 0} />
+                    <EscalaFader />
                     <input
                       type="range"
                       className="v-fader"
@@ -190,17 +229,14 @@ export default function App() {
 
               <div className="master-dock">
                 <div className={`strip master ${!state.main.on ? 'strip-apagado' : ''}`}>
-                  <div className="strip-color" style={{ background: '#38bdf8' }} />
+                  <div className="strip-color" />
                   <div className="strip-num">PARLANTES</div>
                   <div className="strip-name">Volumen general</div>
                   <div className="strip-tipo">Lo que escucha el público</div>
                   <div className="fader-zone">
-                    <div className="meter-bar">
-                      <div className="meter-fill" style={{ height: `${Math.round((meters.mainL || 0) * 100)}%` }} />
-                    </div>
-                    <div className="meter-bar">
-                      <div className="meter-fill" style={{ height: `${Math.round((meters.mainR || 0) * 100)}%` }} />
-                    </div>
+                    <MedidorBarra valor={meters.mainL || 0} />
+                    <MedidorBarra valor={meters.mainR || 0} />
+                    <EscalaFader />
                     <input
                       type="range"
                       className="v-fader"
@@ -288,7 +324,8 @@ export default function App() {
         />
       )}
 
+      </div>
       <Avisos avisos={motor.avisos} />
-    </>
+    </div>
   );
 }

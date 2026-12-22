@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { EscalaFader } from './ChannelStrip';
 import { faderToDb } from '../utils/audio';
 
 export const CATEGORIAS_EFECTO = [
@@ -172,6 +173,7 @@ export default function EffectsView({ channels, fxList, onAction }) {
                     {ch.name}
                   </div>
                   <div className="fader-zone">
+                    <EscalaFader />
                     <input
                       type="range"
                       className="v-fader"
@@ -214,6 +216,7 @@ export default function EffectsView({ channels, fxList, onAction }) {
               <div className="strip-name">{currentFx.name}</div>
               <div className="strip-tipo">Cuánto se escucha en parlantes</div>
               <div className="fader-zone">
+                <EscalaFader />
                 <input
                   type="range"
                   className="v-fader"

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { EscalaFader } from './ChannelStrip';
 import { faderToDb, eqGainToDb, NIVELES_COMPRESOR, nivelActual } from '../utils/audio';
 
 const BANDAS = [
@@ -52,6 +53,7 @@ export default function MonitorsView({ channels, buses, fxList = [], onAction })
                   {ch.name}
                 </div>
                 <div className="fader-zone">
+                  <EscalaFader />
                   <input
                     type="range"
                     className="v-fader"
@@ -96,6 +98,7 @@ export default function MonitorsView({ channels, buses, fxList = [], onAction })
               onChange={(e) => onAction({ type: 'bus:name', index: currentBus.index, value: e.target.value })}
             />
             <div className="fader-zone">
+              <EscalaFader />
               <input
                 type="range"
                 className="v-fader"
