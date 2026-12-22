@@ -1,0 +1,107 @@
+name: Publicar Release (Windows y Mac)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar JUCE
+        shell: bash
+        run: |
+          if [ ! -f motor/JUCE/CMakeLists.txt ]; then
+            rm -rf motor/JUCE
+            git clone https://github.com/juce-framework/JUCE.git motor/JUCE
+          fi
+          git -C motor/JUCE checkout --quiet 2c30378c68f3a28774cb91b27bd2321992767d96
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar motor de audio (Windows)
+        run: |
+          cmake -S motor -B motor/build -A x64
+          cmake --build motor/build --config Release --parallel
+
+      - name: Generar ejecutable para Windows
+        run: npx vite build && npx electron-builder --win portable --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenStage-win
+          path: salida/*.exe
+
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar JUCE
+        run: |
+          if [ ! -f motor/JUCE/CMakeLists.txt ]; then
+            rm -rf motor/JUCE
+            git clone https://github.com/juce-framework/JUCE.git motor/JUCE
+          fi
+          git -C motor/JUCE checkout --quiet 2c30378c68f3a28774cb91b27bd2321992767d96
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar motor de audio (universal)
+        run: |
+          cmake -S motor -B motor/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build motor/build --config Release --parallel
+
+      - name: Generar instaladores para Mac
+        run: npm run dist:mac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenStage-mac
+          path: |
+            salida/*.dmg
+            salida/*.zip
+
+  release:
+    needs: [windows, mac]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: descargados
+          merge-multiple: true
+
+      - name: Crear Release en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "OpenStage ${{ github.ref_name }}"
+          body: |
+            ## OpenStage ${{ github.ref_name }}
+
+            Controlador en español, plugins en vivo y grabador multipista para consolas **Behringer XR18 / X18 / MR18**.
+
+            ### Descargas
+            - **Windows:** descargá `OpenStage-1.2.0.exe` (portable, no requiere instalación).
+            - **Mac (Intel y Apple Silicon):** descargá `OpenStage-1.2.0-mac.dmg`, arrastrá **OpenStage** a Aplicaciones y la primera vez abrila con **clic derecho → Abrir**.
+          files: |
+            descargados/*.exe
+            descargados/*.dmg
+            descargados/*.zip
