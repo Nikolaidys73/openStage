@@ -85,6 +85,7 @@ function createInitialState() {
       },
       sends: [0.5, 0.35, 0.25, 0.25, 0.2, 0.65],
       fxSends: [i <= 3 ? 0.35 : 0, 0, 0, 0],
+      insert: { on: false, sel: 0 },
       muteMask: 0, // bit N = pertenece al grupo de silencio N+1
     });
   }
@@ -124,10 +125,10 @@ function createInitialState() {
   }));
 
   const fx = [
-    { id: '1', index: 1, name: 'Efecto 1 · Reverb Voces', type: 0, fader: 0.75, on: true, busSends: [0.35, 0.35, 0.25, 0.25, 0.2, 0.2] },
-    { id: '2', index: 2, name: 'Efecto 2 · Reverb Sala', type: 3, fader: 0.7, on: true, busSends: [0.2, 0.2, 0.2, 0.2, 0.15, 0.15] },
-    { id: '3', index: 3, name: 'Efecto 3 · Delay / Eco', type: 10, fader: 0.65, on: true, busSends: [0.25, 0.25, 0.15, 0.15, 0.1, 0.1] },
-    { id: '4', index: 4, name: 'Efecto 4 · Chorus', type: 13, fader: 0.65, on: true, busSends: [0.15, 0.15, 0.15, 0.15, 0.1, 0.1] },
+    { id: '1', index: 1, name: 'Efecto 1 · Reverb Hall', type: 0, insert: false, insertChannel: 0, fader: 0.75, on: true, busSends: [0.35, 0.35, 0.25, 0.25, 0.2, 0.2] },
+    { id: '2', index: 2, name: 'Efecto 2 · Reverb Sala', type: 3, insert: false, insertChannel: 0, fader: 0.7, on: true, busSends: [0.2, 0.2, 0.2, 0.2, 0.15, 0.15] },
+    { id: '3', index: 3, name: 'Efecto 3 · Delay / Eco', type: 10, insert: false, insertChannel: 0, fader: 0.65, on: true, busSends: [0.25, 0.25, 0.15, 0.15, 0.1, 0.1] },
+    { id: '4', index: 4, name: 'Efecto 4 · Chorus', type: 13, insert: false, insertChannel: 0, fader: 0.65, on: true, busSends: [0.15, 0.15, 0.15, 0.15, 0.1, 0.1] },
   ];
 
   return {
@@ -321,6 +322,11 @@ class XAirClient extends EventEmitter {
       this.sendRaw(`/ch/${id}/dyn/on`);
       this.sendRaw(`/ch/${id}/gate/on`);
       this.sendRaw(`/ch/${id}/grp/mute`);
+      this.sendRaw(`/ch/${id}/insert/on`);
+      this.sendRaw(`/ch/${id}/insert/sel`);
+      for (let s = 7; s <= 10; s++) {
+        this.sendRaw(`/ch/${id}/mix/${String(s).padStart(2, '0')}/level`);
+      }
     }
     for (let b = 1; b <= 6; b++) {
       this.sendRaw(`/bus/${b}/config/name`);
@@ -331,8 +337,12 @@ class XAirClient extends EventEmitter {
     }
     for (let f = 1; f <= 4; f++) {
       this.sendRaw(`/fx/${f}/type`);
+      this.sendRaw(`/fx/${f}/insert`);
       this.sendRaw(`/rtn/${f}/mix/fader`);
       this.sendRaw(`/rtn/${f}/mix/on`);
+      for (let b = 1; b <= 6; b++) {
+        this.sendRaw(`/rtn/${f}/mix/${String(b).padStart(2, '0')}/level`);
+      }
     }
     for (let m = 1; m <= 4; m++) {
       this.sendRaw(`/config/mute/${m}`);
@@ -389,7 +399,44 @@ class XAirClient extends EventEmitter {
       else if (sub === 'dyn/on') ch.dyn.on = Number(val) === 1;
       else if (sub === 'gate/on') ch.gate.on = Number(val) === 1;
       else if (sub === 'grp/mute') ch.muteMask = Number(val) & 0xf;
+      else if (sub === 'insert/on') ch.insert.on = Number(val) === 1;
+      else if (sub === 'insert/sel') ch.insert.sel = Number(val);
+      else {
+        const fxSendMatch = sub.match(/^mix\/(0[7-9]|10)\/level$/);
+        if (fxSendMatch) {
+          const fxIdx = parseInt(fxSendMatch[1], 10) - 7;
+          ch.fxSends[fxIdx] = Number(val);
+        }
+      }
       this.emitState();
+      return;
+    }
+
+    // Efectos internos (FX 1..4) y retornos (/rtn/1..4)
+    const fxMatch = address.match(/^\/fx\/([1-4])\/(type|insert)$/);
+    if (fxMatch) {
+      const fx = this.state.fx[parseInt(fxMatch[1], 10) - 1];
+      if (fx) {
+        if (fxMatch[2] === 'type') fx.type = Number(val);
+        if (fxMatch[2] === 'insert') fx.insert = Number(val) === 1;
+        this.emitState();
+      }
+      return;
+    }
+
+    const rtnMatch = address.match(/^\/rtn\/([1-4])\/mix\/(.+)$/);
+    if (rtnMatch) {
+      const fx = this.state.fx[parseInt(rtnMatch[1], 10) - 1];
+      if (fx) {
+        const sub = rtnMatch[2];
+        if (sub === 'fader') fx.fader = Number(val);
+        else if (sub === 'on') fx.on = Number(val) === 1;
+        else {
+          const busMatch = sub.match(/^0([1-6])\/level$/);
+          if (busMatch) fx.busSends[parseInt(busMatch[1], 10) - 1] = Number(val);
+        }
+        this.emitState();
+      }
       return;
     }
 
@@ -552,6 +599,32 @@ class XAirClient extends EventEmitter {
         fx.busSends[action.busIndex] = action.value;
         const busId = String(action.busIndex + 1).padStart(2, '0');
         this.sendRaw(`/rtn/${fx.index}/mix/${busId}/level`, [{ type: 'f', value: action.value }]);
+        break;
+      }
+      case 'fx:insert': {
+        const fx = this.state.fx[action.index - 1];
+        if (!fx) break;
+        const chIndex = Number(action.channel) || 0; // 0 = modo envío compartido, 1..16 = insert en ese canal
+        // Si antes estaba insertado en otro canal, lo apagamos ahí
+        if (fx.insertChannel && fx.insertChannel !== chIndex) {
+          const prev = this.state.channels[fx.insertChannel - 1];
+          if (prev) {
+            prev.insert.on = false;
+            this.sendRaw(`/ch/${prev.id}/insert/on`, [{ type: 'i', value: 0 }]);
+          }
+        }
+        fx.insert = chIndex > 0;
+        fx.insertChannel = chIndex;
+        this.sendRaw(`/fx/${fx.index}/insert`, [{ type: 'i', value: fx.insert ? 1 : 0 }]);
+        if (chIndex > 0) {
+          const ch = this.state.channels[chIndex - 1];
+          if (ch) {
+            const sel = (fx.index - 1) * 2; // FX1L=0, FX2L=2, FX3L=4, FX4L=6
+            ch.insert = { on: true, sel };
+            this.sendRaw(`/ch/${ch.id}/insert/sel`, [{ type: 'i', value: sel }]);
+            this.sendRaw(`/ch/${ch.id}/insert/on`, [{ type: 'i', value: 1 }]);
+          }
+        }
         break;
       }
       case 'aux:fader':
