@@ -1,0 +1,85 @@
+{
+  "name": "openstage",
+  "version": "1.2.0",
+  "description": "OpenStage — Controlador y grabador en español para consolas Behringer X AIR (XR18/X18/MR18)",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "dist:win": "vite build && electron-builder --win portable",
+    "dist:mac": "vite build && electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.openstage.app",
+    "productName": "OpenStage",
+    "directories": {
+      "output": "salida"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "motor/build/XAirMotor_artefacts/Release/XAirMotor.exe",
+          "to": "motor/XAirMotor.exe"
+        }
+      ],
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OpenStage-${version}.exe"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "identity": "-",
+      "extraResources": [
+        {
+          "from": "motor/build/XAirMotor_artefacts/Release/XAirMotor.app",
+          "to": "motor/XAirMotor.app"
+        }
+      ],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "OpenStage-${version}-mac.${ext}",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "OpenStage necesita acceso a la red local para encontrar y controlar tu consola X AIR.",
+        "NSMicrophoneUsageDescription": "OpenStage necesita acceder a la interfaz de audio (XR18) para grabar y procesar los canales.",
+        "NSBonjourServices": []
+      }
+    }
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.2.0",
+    "wait-on": "^8.0.3"
+  }
+}

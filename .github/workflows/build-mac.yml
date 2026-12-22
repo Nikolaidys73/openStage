@@ -1,0 +1,42 @@
+name: Compilar para Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar JUCE
+        run: |
+          if [ ! -f motor/JUCE/CMakeLists.txt ]; then
+            rm -rf motor/JUCE
+            git clone https://github.com/juce-framework/JUCE.git motor/JUCE
+          fi
+          git -C motor/JUCE checkout --quiet 2c30378c68f3a28774cb91b27bd2321992767d96
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar motor de audio (universal)
+        run: |
+          cmake -S motor -B motor/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build motor/build --config Release --parallel
+
+      - name: Generar instaladores para Mac
+        run: npm run dist:mac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenStage-mac
+          path: |
+            salida/*.dmg
+            salida/*.zip

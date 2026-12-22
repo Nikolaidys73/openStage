@@ -1,0 +1,17 @@
+# Dependencias de Node
+node_modules/
+
+# Salidas de compilación (se generan de nuevo con build-mac.sh o con GitHub Actions)
+dist/
+release/
+salida/
+motor/build/
+
+# JUCE se descarga automáticamente al compilar (es un repositorio aparte y pesa mucho)
+motor/JUCE/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
