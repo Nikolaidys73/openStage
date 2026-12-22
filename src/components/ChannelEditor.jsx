@@ -53,7 +53,7 @@ function Opciones({ opciones, actual, onElegir }) {
   );
 }
 
-export default function ChannelEditor({ channels, selectedIndex, meter = 0, onSelectChannel, onAction, onClose }) {
+export default function ChannelEditor({ channels, fxList = [], selectedIndex, meter = 0, onSelectChannel, onAction, onClose }) {
   const ch = channels[selectedIndex - 1] || channels[0];
   const [avanzado, setAvanzado] = useState(false);
   const [vistaPrevia, setVistaPrevia] = useState(null);
@@ -242,6 +242,30 @@ export default function ChannelEditor({ channels, selectedIndex, meter = 0, onSe
               />
             </section>
           </div>
+
+          {fxList.length > 0 && (
+            <section className="paso">
+              <h3><span className="paso-num">6</span> Efectos de la consola (Reverb, Delay...)</h3>
+              <p className="ayuda">
+                Subí cuánto de este canal querés mandar a cada efecto interno de la consola. En 0% queda seco (sin efecto).
+              </p>
+              <div className="grilla-tono">
+                {fxList.map((fx, idx) => {
+                  const val = ch.fxSends?.[idx] ?? 0;
+                  return (
+                    <Deslizador
+                      key={fx.id}
+                      etiqueta={fx.name}
+                      valor={val}
+                      texto={val <= 0.01 ? 'Sin efecto' : `${Math.round(val * 100)}%`}
+                      onDoble={() => onAction({ type: 'channel:fxsend', index: ch.index, fxIndex: idx, value: 0 })}
+                      onChange={(v) => onAction({ type: 'channel:fxsend', index: ch.index, fxIndex: idx, value: v })}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <button className="btn btn-avanzado" onClick={() => setAvanzado(!avanzado)}>
             {avanzado ? '▲ Ocultar ajustes avanzados' : '▼ Ajustes avanzados (para usuarios con experiencia)'}

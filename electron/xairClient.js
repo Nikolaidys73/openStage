@@ -84,6 +84,7 @@ function createInitialState() {
         release: 0.4,
       },
       sends: [0.5, 0.35, 0.25, 0.25, 0.2, 0.65],
+      fxSends: [i <= 3 ? 0.35 : 0, 0, 0, 0],
       muteMask: 0, // bit N = pertenece al grupo de silencio N+1
     });
   }
@@ -105,7 +106,29 @@ function createInitialState() {
     name,
     fader: 0.75,
     on: true,
+    eq: {
+      on: false,
+      bands: [
+        { f: 0.2, g: 0.5, q: 0.5, type: 1 },
+        { f: 0.42, g: 0.5, q: 0.5, type: 2 },
+        { f: 0.68, g: 0.5, q: 0.5, type: 2 },
+        { f: 0.86, g: 0.5, q: 0.5, type: 4 },
+      ],
+    },
+    dyn: {
+      on: false,
+      thr: 0.68,
+      ratio: 0.35,
+      mgain: 0.1,
+    },
   }));
+
+  const fx = [
+    { id: '1', index: 1, name: 'Efecto 1 · Reverb Voces', type: 0, fader: 0.75, on: true, busSends: [0.35, 0.35, 0.25, 0.25, 0.2, 0.2] },
+    { id: '2', index: 2, name: 'Efecto 2 · Reverb Sala', type: 3, fader: 0.7, on: true, busSends: [0.2, 0.2, 0.2, 0.2, 0.15, 0.15] },
+    { id: '3', index: 3, name: 'Efecto 3 · Delay / Eco', type: 10, fader: 0.65, on: true, busSends: [0.25, 0.25, 0.15, 0.15, 0.1, 0.1] },
+    { id: '4', index: 4, name: 'Efecto 4 · Chorus', type: 13, fader: 0.65, on: true, busSends: [0.15, 0.15, 0.15, 0.15, 0.1, 0.1] },
+  ];
 
   return {
     connected: false,
@@ -117,6 +140,7 @@ function createInitialState() {
     channels,
     aux,
     buses,
+    fx,
     main: {
       fader: 0.75,
       on: true,
@@ -302,6 +326,13 @@ class XAirClient extends EventEmitter {
       this.sendRaw(`/bus/${b}/config/name`);
       this.sendRaw(`/bus/${b}/mix/fader`);
       this.sendRaw(`/bus/${b}/mix/on`);
+      this.sendRaw(`/bus/${b}/eq/on`);
+      this.sendRaw(`/bus/${b}/dyn/on`);
+    }
+    for (let f = 1; f <= 4; f++) {
+      this.sendRaw(`/fx/${f}/type`);
+      this.sendRaw(`/rtn/${f}/mix/fader`);
+      this.sendRaw(`/rtn/${f}/mix/on`);
     }
     for (let m = 1; m <= 4; m++) {
       this.sendRaw(`/config/mute/${m}`);
@@ -483,6 +514,46 @@ class XAirClient extends EventEmitter {
         this.sendRaw(`/ch/${ch.id}/mix/${busId}/level`, [{ type: 'f', value: action.value }]);
         break;
       }
+      case 'channel:fxsend': {
+        const ch = this.state.channels[action.index - 1];
+        if (!ch) break;
+        if (!ch.fxSends) ch.fxSends = [0, 0, 0, 0];
+        ch.fxSends[action.fxIndex] = action.value;
+        const fxId = String(action.fxIndex + 7).padStart(2, '0');
+        this.sendRaw(`/ch/${ch.id}/mix/${fxId}/level`, [{ type: 'f', value: action.value }]);
+        break;
+      }
+      case 'fx:type': {
+        const fx = this.state.fx[action.index - 1];
+        if (!fx) break;
+        fx.type = Number(action.value);
+        if (action.name) fx.name = action.name;
+        this.sendRaw(`/fx/${fx.index}/type`, [{ type: 'i', value: fx.type }]);
+        break;
+      }
+      case 'fx:fader': {
+        const fx = this.state.fx[action.index - 1];
+        if (!fx) break;
+        fx.fader = action.value;
+        this.sendRaw(`/rtn/${fx.index}/mix/fader`, [{ type: 'f', value: action.value }]);
+        break;
+      }
+      case 'fx:on': {
+        const fx = this.state.fx[action.index - 1];
+        if (!fx) break;
+        fx.on = Boolean(action.value);
+        this.sendRaw(`/rtn/${fx.index}/mix/on`, [{ type: 'i', value: fx.on ? 1 : 0 }]);
+        break;
+      }
+      case 'fx:busSend': {
+        const fx = this.state.fx[action.index - 1];
+        if (!fx) break;
+        if (!fx.busSends) fx.busSends = [0, 0, 0, 0, 0, 0];
+        fx.busSends[action.busIndex] = action.value;
+        const busId = String(action.busIndex + 1).padStart(2, '0');
+        this.sendRaw(`/rtn/${fx.index}/mix/${busId}/level`, [{ type: 'f', value: action.value }]);
+        break;
+      }
       case 'aux:fader':
         this.state.aux.fader = action.value;
         this.sendRaw('/rtn/aux/mix/fader', [{ type: 'f', value: action.value }]);
@@ -510,6 +581,34 @@ class XAirClient extends EventEmitter {
         if (!bus) break;
         bus.name = String(action.value).slice(0, 20);
         this.sendRaw(`/bus/${bus.id}/config/name`, [{ type: 's', value: bus.name }]);
+        break;
+      }
+      case 'bus:eq': {
+        const bus = this.state.buses[action.index - 1];
+        if (!bus) break;
+        if (action.on !== undefined) {
+          bus.eq.on = Boolean(action.on);
+          this.sendRaw(`/bus/${bus.id}/eq/on`, [{ type: 'i', value: bus.eq.on ? 1 : 0 }]);
+        }
+        if (action.bandIndex !== undefined && action.patch) {
+          const band = bus.eq.bands[action.bandIndex];
+          if (band) {
+            Object.assign(band, action.patch);
+            const b = action.bandIndex + 1;
+            if ('g' in action.patch) this.sendRaw(`/bus/${bus.id}/eq/${b}/g`, [{ type: 'f', value: band.g }]);
+            if ('f' in action.patch) this.sendRaw(`/bus/${bus.id}/eq/${b}/f`, [{ type: 'f', value: band.f }]);
+          }
+        }
+        break;
+      }
+      case 'bus:dyn': {
+        const bus = this.state.buses[action.index - 1];
+        if (!bus) break;
+        Object.assign(bus.dyn, action.patch);
+        if ('on' in action.patch) this.sendRaw(`/bus/${bus.id}/dyn/on`, [{ type: 'i', value: bus.dyn.on ? 1 : 0 }]);
+        if ('thr' in action.patch) this.sendRaw(`/bus/${bus.id}/dyn/thr`, [{ type: 'f', value: bus.dyn.thr }]);
+        if ('ratio' in action.patch) this.sendRaw(`/bus/${bus.id}/dyn/ratio`, [{ type: 'f', value: bus.dyn.ratio }]);
+        if ('mgain' in action.patch) this.sendRaw(`/bus/${bus.id}/dyn/mgain`, [{ type: 'f', value: bus.dyn.mgain }]);
         break;
       }
       case 'main:fader':
@@ -549,6 +648,7 @@ class XAirClient extends EventEmitter {
           this.state.channels = JSON.parse(JSON.stringify(snap.channels));
           this.state.aux = JSON.parse(JSON.stringify(snap.aux || this.state.aux));
           this.state.buses = JSON.parse(JSON.stringify(snap.buses));
+          if (snap.fx) this.state.fx = JSON.parse(JSON.stringify(snap.fx));
           this.state.main = JSON.parse(JSON.stringify(snap.main));
           // Enviar estado principal a la consola conectada
           this.sendRaw('/lr/mix/fader', [{ type: 'f', value: this.state.main.fader }]);

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ChannelStrip from './components/ChannelStrip';
 import ChannelEditor from './components/ChannelEditor';
 import MonitorsView from './components/MonitorsView';
+import EffectsView from './components/EffectsView';
 import ScenesView from './components/ScenesView';
 import GruposSilencio, { gruposQueSilencian, useNombresGrupos } from './components/GruposSilencio';
 import Bienvenida, { PanelConexion, useConexion } from './components/Bienvenida';
@@ -15,6 +16,7 @@ import AudioConfigView from './motor/AudioConfigView';
 const PESTANAS = [
   { id: 'mixer', label: 'Mezcla', ayuda: 'Volumen y sonido de cada canal hacia el público' },
   { id: 'monitors', label: 'Monitores', ayuda: 'Lo que escucha cada músico en su monitor o auricular' },
+  { id: 'effects', label: 'Efectos', ayuda: 'Reverb, Delay y Chorus internos de la consola' },
   { id: 'grabador', label: 'Grabar', ayuda: 'Grabar canciones o el show completo por USB' },
   { id: 'rack', label: 'Plugins en vivo', ayuda: 'Usar los efectos instalados en la computadora sobre los canales' },
   { id: 'scenes', label: 'Memorias', ayuda: 'Guardar y cargar cómo está todo configurado' },
@@ -64,7 +66,7 @@ export default function App() {
   }
 
   const nombresCanales = state.connected ? state.channels.map((c) => c.name) : [];
-  const necesitaConsola = ['mixer', 'monitors', 'scenes'].includes(tab) && !state.connected;
+  const necesitaConsola = ['mixer', 'monitors', 'effects', 'scenes'].includes(tab) && !state.connected;
 
   return (
     <>
@@ -225,7 +227,11 @@ export default function App() {
         )}
 
         {tab === 'monitors' && state.connected && (
-          <MonitorsView channels={state.channels} buses={state.buses} onAction={sendAction} />
+          <MonitorsView channels={state.channels} buses={state.buses} fxList={state.fx || []} onAction={sendAction} />
+        )}
+
+        {tab === 'effects' && state.connected && (
+          <EffectsView channels={state.channels} fxList={state.fx || []} onAction={sendAction} />
         )}
 
         {tab === 'scenes' && state.connected && (
@@ -273,6 +279,7 @@ export default function App() {
       {canalAjustando !== null && state.connected && (
         <ChannelEditor
           channels={state.channels}
+          fxList={state.fx || []}
           selectedIndex={canalAjustando}
           meter={meters.channels[canalAjustando - 1] || 0}
           onSelectChannel={setCanalAjustando}
